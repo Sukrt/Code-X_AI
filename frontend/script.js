@@ -19,13 +19,6 @@ require(["vs/editor/editor.main"], function () {
 
 
 // =======================
-// API KEY
-// =======================
-
-const API_KEY = "YOUR_OPENROUTER_API_KEY";
-
-
-// =======================
 // HISTORY
 // =======================
 
@@ -33,7 +26,10 @@ let history = [];
 
 function addToHistory(text) {
   history.unshift(text);
-  if (history.length > 5) history.pop();
+
+  if (history.length > 5) {
+    history.pop();
+  }
 
   const list = document.getElementById("historyList");
   list.innerHTML = "";
@@ -41,9 +37,11 @@ function addToHistory(text) {
   history.forEach(item => {
     const li = document.createElement("li");
     li.innerText = item.substring(0, 50) + "...";
+
     li.onclick = () => {
       document.getElementById("output").innerText = item;
     };
+
     list.appendChild(li);
   });
 }
@@ -69,32 +67,33 @@ function showLoading() {
 async function sendToAI(prompt) {
   showLoading();
 
+  const API_URL =
+    window.location.hostname === "localhost"
+      ? "http://localhost:3000/chat"
+      : "https://code-x-ai-wgst.onrender.com/chat";
+
   try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const response = await fetch(API_URL, {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${API_KEY}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: "deepseek/deepseek-chat",
-        messages: [{ role: "user", content: prompt }]
+        prompt: prompt
       })
     });
 
     const data = await response.json();
 
-    let result = "No response";
-
-    if (data?.choices?.length > 0) {
-      result = data.choices[0].message.content;
-    }
+    let result = data.result || "No response";
 
     document.getElementById("output").innerText = result;
     addToHistory(result);
 
   } catch (err) {
-    document.getElementById("output").innerText = "Error connecting AI";
+    console.error(err);
+    document.getElementById("output").innerText =
+      "Unable to connect to the AI server.";
   }
 }
 
@@ -108,9 +107,13 @@ function callAI(type) {
 
   let prompt = "";
 
-  if (type === "explain") prompt = "Explain this code:\n\n" + code;
-  else if (type === "algorithm") prompt = "Detect algorithm:\n\n" + code;
-  else prompt = "Analyze code quality:\n\n" + code;
+  if (type === "explain") {
+    prompt = "Explain this code:\n\n" + code;
+  } else if (type === "algorithm") {
+    prompt = "Detect algorithm:\n\n" + code;
+  } else {
+    prompt = "Analyze code quality:\n\n" + code;
+  }
 
   sendToAI(prompt);
 }
@@ -119,25 +122,46 @@ function askCustom() {
   const input = document.getElementById("customPrompt").value;
   const code = window.editor.getValue();
 
-  if (!input) return alert("Type something!");
+  if (!input) {
+    alert("Type something!");
+    return;
+  }
 
   sendToAI(input + "\n\nCode:\n" + code);
 }
 
+
+// =======================
+// COPY OUTPUT
+// =======================
+
 function copyOutput() {
   const text = document.getElementById("output").innerText;
+
   navigator.clipboard.writeText(text);
+
   alert("Copied!");
 }
 
+
+// =======================
+// DOWNLOAD CODE
+// =======================
+
 function downloadCode() {
   const code = window.editor.getValue();
-  const blob = new Blob([code], { type: "text/plain" });
+
+  const blob = new Blob([code], {
+    type: "text/plain"
+  });
 
   const a = document.createElement("a");
+
   a.href = URL.createObjectURL(blob);
   a.download = "code.txt";
   a.click();
+
+  URL.revokeObjectURL(a.href);
 }
 
 
@@ -145,6 +169,14 @@ function downloadCode() {
 // BUTTONS
 // =======================
 
-function explainCode() { callAI("explain"); }
-function detectAlgorithm() { callAI("algorithm"); }
-function codeQuality() { callAI("quality"); }
+function explainCode() {
+  callAI("explain");
+}
+
+function detectAlgorithm() {
+  callAI("algorithm");
+}
+
+function codeQuality() {
+  callAI("quality");
+}
