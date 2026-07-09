@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI CodeShare</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🚀 AI CodeShare</h1>
+<p>Paste your code and let AI analyze it</p>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div id="editor"></div>
+
+    <div class="buttons">
+      <button onclick="explainCode()">Explain Code</button>
+      <button onclick="detectAlgorithm()">Detect Algorithm</button>
+      <button onclick="codeQuality()">Code Quality</button>
+      <button onclick="downloadCode()">Download Code</button>
+    </div>
+
+    <!-- Custom AI -->
+    <div class="custom-ai">
+      <input id="customPrompt" placeholder="Ask anything about your code..." />
+      <button onclick="askCustom()">Ask AI</button>
+    </div>
+
+    <h2>AI Output</h2>
+    <div id="output">Your AI result will appear here...</div>
+
+    <button onclick="copyOutput()">Copy Output</button>
+  </div>
+
+  <!-- RIGHT (History) -->
+  <div class="right">
+    <h3>🕘 History</h3>
+    <ul id="historyList"></ul>
+  </div>
+
+</div>
+
+<!-- Monaco -->
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
